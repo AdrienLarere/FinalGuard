@@ -41,7 +41,7 @@ export function Auth(props) {
         ]) : null,
         React.createElement('div', { key: 'email', className: 'field' }, [
           React.createElement('label', { key: 'l' }, 'Work email'),
-          React.createElement('input', { key: 'i', className: 'input', type: 'email', placeholder: 'you@firm.com', defaultValue: 'r.adeyemi@artemis-legal.com' })
+          React.createElement('input', { key: 'i', className: 'input', type: 'email', placeholder: 'you@firm.com', defaultValue: 'adrien.larere@artemis-legal.com' })
         ]),
         React.createElement('div', { key: 'pw', className: 'field' }, [
           React.createElement('div', { key: 'l', className: 'spread' }, [

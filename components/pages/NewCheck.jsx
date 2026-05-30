@@ -43,7 +43,7 @@ function CardForm(props) {
     ]),
     React.createElement('div', { key: 'name', className: 'field' }, [
       React.createElement('label', { key: 'l' }, 'Cardholder'),
-      React.createElement('input', { key: 'i', className: 'input', placeholder: 'R. Adeyemi', defaultValue: 'Rashida Adeyemi', required: true })
+      React.createElement('input', { key: 'i', className: 'input', placeholder: 'A. Larere', defaultValue: 'Adrien Larere', required: true })
     ]),
     React.createElement('div', { key: 'act', className: 'row', style: { gap: 10, marginTop: 6 } }, [
       React.createElement('button', { key: 's', className: 'btn btn-primary', style: { flex: 1 }, type: 'submit', disabled: paying },
@@ -76,7 +76,7 @@ function LoginForm(props) {
       'Sign in to pay from credits and skip the guest fee.'),
     React.createElement('div', { key: 'em', className: 'field' }, [
       React.createElement('label', { key: 'l' }, 'Work email'),
-      React.createElement('input', { key: 'i', className: 'input', type: 'email', placeholder: 'you@firm.com', defaultValue: 'r.adeyemi@artemis-legal.com', required: true })
+      React.createElement('input', { key: 'i', className: 'input', type: 'email', placeholder: 'you@firm.com', defaultValue: 'adrien.larere@artemis-legal.com', required: true })
     ]),
     React.createElement('div', { key: 'pw', className: 'field' }, [
       React.createElement('label', { key: 'l' }, 'Password'),

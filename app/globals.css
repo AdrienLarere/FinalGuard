@@ -130,6 +130,7 @@ button { font-family: inherit; cursor: pointer; }
   padding: 7px 12px;
   border-radius: var(--r);
   transition: background .15s, color .15s;
+  cursor: pointer;
 }
 .navlink:hover { background: rgba(22,20,15,0.05); color: var(--ink); }
 .navlink.active { background: var(--ink); color: var(--page); }

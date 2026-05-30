@@ -98,6 +98,21 @@ export function CreditsChip(props) {
   ]);
 }
 
+/* ---- User glyph: white person icon for the avatar ---- */
+export function UserGlyph(props) {
+  const sz = props.size || 16;
+  return React.createElement('svg', {
+    width: sz, height: sz, viewBox: '0 0 16 16',
+    style: { display: 'block' }, 'aria-hidden': 'true'
+  }, [
+    React.createElement('circle', { key: 'h', cx: 8, cy: 6, r: 2.6, fill: '#fff' }),
+    React.createElement('path', {
+      key: 'b', d: 'M2.6 14c0-2.4 2.4-4 5.4-4s5.4 1.6 5.4 4',
+      fill: 'none', stroke: '#fff', strokeWidth: 1.6, strokeLinecap: 'round'
+    })
+  ]);
+}
+
 /* ---- Default authed right-side group: New check + credits chip + avatar ---- */
 function AuthedRight(props) {
   const go = props.nav;
@@ -105,9 +120,9 @@ function AuthedRight(props) {
     React.createElement('button', { key: 'n', className: 'btn btn-primary btn-sm', onClick: function () { go('new'); } }, 'New check'),
     React.createElement(CreditsChip, { key: 'c', onClick: function () { go('profile'); } }),
     React.createElement('div', {
-      key: 'a', className: 'avatar is-link', title: 'Rashida Adeyemi',
+      key: 'a', className: 'avatar is-link', title: 'Adrien Larere',
       onClick: function () { go('profile'); }
-    }, 'RA')
+    }, React.createElement(UserGlyph, null))
   ]);
 }
 
