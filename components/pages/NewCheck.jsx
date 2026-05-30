@@ -49,7 +49,7 @@ function CardForm(props) {
       React.createElement('button', { key: 's', className: 'btn btn-primary', style: { flex: 1 }, type: 'submit', disabled: paying },
         paying
           ? [React.createElement('span', { key: 'sp', className: 'fg-spinner' }), React.createElement('span', { key: 't' }, 'Charging…')]
-          : 'Pay $' + props.cost),
+          : 'Pay $' + props.cost + ' and start analysis'),
       React.createElement('button', { key: 'b', className: 'btn btn-ghost', type: 'button', onClick: props.onBack, disabled: paying }, 'Back')
     ]),
     React.createElement('p', { key: 'note', className: 'faint', style: { fontSize: 11.5, marginTop: 4 } }, 'Payment is mocked for the prototype — no real card is charged.')
@@ -83,7 +83,7 @@ function LoginForm(props) {
       React.createElement('input', { key: 'i', className: 'input', type: 'password', placeholder: '••••••••', defaultValue: '••••••••••', required: true })
     ]),
     React.createElement('div', { key: 'act', className: 'row', style: { gap: 10, marginTop: 6 } }, [
-      React.createElement('button', { key: 's', className: 'btn btn-primary', style: { flex: 1 }, type: 'submit' }, 'Sign in and pay $' + cost),
+      React.createElement('button', { key: 's', className: 'btn btn-primary', style: { flex: 1 }, type: 'submit' }, 'Log in, Pay $' + cost + ', Start Analysis'),
       React.createElement('button', { key: 'b', className: 'btn btn-ghost', type: 'button', onClick: onBack }, 'Back')
     ])
   ]);
@@ -99,9 +99,9 @@ function DualChoice(props) {
         key: 'login', className: 'paywall-card paywall-card--primary',
         onClick: onPickLogin
       }, [
-        React.createElement('div', { key: 'k', className: 'kicker' }, 'Member rate'),
+        React.createElement('div', { key: 'k', className: 'kicker' }, 'Member rate · 10% off'),
         React.createElement('div', { key: 'a', className: 'modal-amount' }, '$' + cost),
-        React.createElement('div', { key: 'l', className: 'muted', style: { fontSize: 13, lineHeight: 1.4, marginBottom: 16 } }, 'Pay from credits or card. Saved history, rechecks, dashboard.'),
+        React.createElement('div', { key: 'l', className: 'muted', style: { fontSize: 13, lineHeight: 1.4, marginBottom: 16 } }, 'Pay from credits, save your history and rechecks for less later.'),
         React.createElement('span', { key: 'c', className: 'paywall-cta' }, 'Log in →')
       ]),
       React.createElement('button', {
@@ -110,7 +110,7 @@ function DualChoice(props) {
       }, [
         React.createElement('div', { key: 'k', className: 'kicker' }, 'Guest'),
         React.createElement('div', { key: 'a', className: 'modal-amount' }, '$' + gCost),
-        React.createElement('div', { key: 'l', className: 'muted', style: { fontSize: 13, lineHeight: 1.4, marginBottom: 16 } }, '+10% over the member rate. One-off, no account, no history.'),
+        React.createElement('div', { key: 'l', className: 'muted', style: { fontSize: 13, lineHeight: 1.4, marginBottom: 16 } }, 'One-off, no account, no history.'),
         React.createElement('span', { key: 'c', className: 'paywall-cta' }, 'Pay with card →')
       ])
     ]),
@@ -439,8 +439,7 @@ function Processing(props) {
   const claims = CLAIMS;
   const issuesSoFar = routed.reduce(function (acc, a, i) {
     if (now < sched.finishes[i]) return acc;
-    const n = claims.filter(function (c) { return c.agent === a.code && STATUS[c.status].tier !== 'verified'; }).length;
-    return acc + (a.code === 'EVD' ? a.findings : n);
+    return acc + claims.filter(function (c) { return c.agent === a.code && STATUS[c.status].tier !== 'verified'; }).length;
   }, 0);
 
   const stats = [
@@ -490,7 +489,7 @@ function Processing(props) {
       React.createElement('div', { key: 'g', className: 'agent-grid' }, routed.map(function (a, i) {
         const agent = AGENT_BY_CODE[a.code];
         const done = now >= sched.finishes[i];
-        const findings = a.code === 'EVD' ? a.findings : claims.filter(function (c) { return c.agent === a.code && STATUS[c.status].tier !== 'verified'; }).length;
+        const findings = claims.filter(function (c) { return c.agent === a.code && STATUS[c.status].tier !== 'verified'; }).length;
         return React.createElement('div', {
           key: a.code,
           className: 'agent-card ' + (done ? 'done' : 'working') + ' fade-up',
@@ -523,7 +522,7 @@ function Processing(props) {
           React.createElement('span', { key: 'i', style: { width: 42, height: 42, borderRadius: '50%', border: '1.5px solid var(--ink)', display: 'grid', placeItems: 'center', flex: 'none' } }, React.createElement(SeverityIcon, { tier: 'verified', size: 18 })),
           React.createElement('div', { key: 't', className: 'stack', style: { gap: 4 } }, [
             React.createElement('span', { key: 'a', style: { fontSize: 18, fontWeight: 500 } }, 'Report ready — review needed'),
-            React.createElement('span', { key: 'b', className: 'muted', style: { fontSize: 13 } }, '84 claims checked · 9 high-risk findings · 6 need human review')
+            React.createElement('span', { key: 'b', className: 'muted', style: { fontSize: 13 } }, '84 claims checked · 9 high-risk findings · 5 need human review')
           ])
         ]),
         React.createElement('div', { key: 'r', className: 'row', style: { gap: 10 } }, [

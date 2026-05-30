@@ -12,18 +12,16 @@ const FG_STEPS = [
 ];
 
 const FG_FAILURES = [
-  { t: 'Fake citation', tier: 'critical', d: 'A case or statute that does not exist.' },
-  { t: 'Real case, wrong proposition', tier: 'high', d: 'A genuine authority cited for something it never held.' },
-  { t: 'Quote out of context', tier: 'medium', d: 'Accurate words, meaning changed by omission.' },
-  { t: 'Wrong jurisdiction', tier: 'high', d: 'The wrong body of law applied to the matter.' },
-  { t: 'Outdated law', tier: 'high', d: 'A provision overturned, repealed or superseded.' },
-  { t: 'Unsupported fact', tier: 'medium', d: 'An assertion the uploaded evidence does not back.' },
-  { t: 'Procedural overclaim', tier: 'high', d: 'A deadline or step stated more strongly than the rules allow.' },
-  { t: 'Remedy mismatch', tier: 'high', d: 'A remedy that does not fit the route or the facts.' },
-  { t: 'Fallacious argument', tier: 'high', d: 'Circular reasoning, false cause, an unsupported leap.' },
-  { t: 'Broken source', tier: 'critical', d: 'A link or reference that no longer resolves.' },
-  { t: 'Unsafe certainty', tier: 'medium', d: '"No defence", "guaranteed" — confidence the case cannot carry.' },
-  { t: 'Internal contradiction', tier: 'critical', d: 'The document disagrees with itself on a date, sum or party.' }
+  { t: 'Fake citation', d: 'A case or statute that does not exist.' },
+  { t: 'Source doesn’t support the claim', d: 'A real source cited for something it doesn’t actually say.' },
+  { t: 'Wrong jurisdiction', d: 'The wrong body of law applied to the matter.' },
+  { t: 'Outdated law', d: 'A provision overturned, repealed or superseded.' },
+  { t: 'Internal contradiction', d: 'The document disagrees with itself on a date, sum or party.' },
+  { t: 'Broken source', d: 'A link or reference that no longer resolves.' },
+  { t: 'Spelling, grammar & typos', d: 'Typos on names, sums and dates — the precision bugs spellcheck won’t catch.' },
+  { t: 'Calculation error', d: 'Sums that don’t reconcile, interest computed wrong, dates that don’t line up.' },
+  { t: 'Procedural overclaim', d: 'A deadline or step stated more strongly than the rules allow.' },
+  { t: 'Remedy mismatch', d: 'A remedy that does not fit the route or the facts.' }
 ];
 
 export function Landing(props) {
@@ -59,16 +57,16 @@ export function Landing(props) {
       React.createElement('div', { key: 'head', className: 'spread', style: { alignItems: 'flex-end', marginBottom: 22 } }, [
         React.createElement('div', { key: 'l' }, [
           React.createElement('div', { key: 'k', className: 'kicker' }, 'What it catches'),
-          React.createElement('h2', { key: 'h', style: { fontSize: 34, marginTop: 12 } }, 'Twelve ways a filing goes wrong.')
+          React.createElement('h2', { key: 'h', style: { fontSize: 34, marginTop: 12 } }, 'Ten ways a filing goes wrong.')
         ]),
         React.createElement('div', { key: 'r', className: 'muted', style: { fontSize: 13.5, maxWidth: 280, textAlign: 'right' } }, 'Each is checked by the specialist that understands that one failure.')
       ]),
-      React.createElement('div', { key: 'grid', style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 } },
+      React.createElement('div', { key: 'grid', style: { display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 14 } },
         FG_FAILURES.map(function (f) {
           return React.createElement('div', { key: f.t, className: 'glass-strong glass', style: { padding: '20px 20px' } }, [
             React.createElement('div', { key: 'top', className: 'row', style: { gap: 10 } }, [
               React.createElement('span', { key: 'i', style: { display: 'inline-flex', width: 22, height: 22, border: '1px solid var(--hair)', borderRadius: 4, alignItems: 'center', justifyContent: 'center', flex: 'none' } },
-                React.createElement(SeverityIcon, { tier: f.tier, size: 11 })),
+                React.createElement(SeverityIcon, { tier: 'medium', size: 11 })),
               React.createElement('div', { key: 't', style: { fontSize: 15, fontWeight: 500, letterSpacing: '-0.01em' } }, f.t)
             ]),
             React.createElement('p', { key: 'd', style: { fontSize: 13, color: 'var(--ink-soft)', marginTop: 11, lineHeight: 1.5 } }, f.d)

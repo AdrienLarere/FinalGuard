@@ -7,12 +7,6 @@ import { StatusBadge, SeverityIcon } from './shared';
 import { STATUS, CLAIMS, claimById } from '@/lib/dataAudit';
 import { AGENT_BY_CODE } from '@/lib/data';
 
-const EVIDENCE_GAPS = [
-  'Proof of service for two of the three pleaded notices of default.',
-  'A loss calculation reconciling the £148,500 and £184,500 figures.',
-  'Witness statement supporting the 11 instances of late delivery.'
-];
-
 function DrawerField(props) {
   return React.createElement('div', { className: 'stack', style: { gap: 6 } }, [
     React.createElement('div', { key: 'l', className: 'kicker', style: { letterSpacing: '0.1em' } }, props.label),
@@ -59,7 +53,6 @@ function AgentView(props) {
   const agent = AGENT_BY_CODE[props.id];
   if (!agent) return null;
   const claims = CLAIMS.filter(function (c) { return c.agent === props.id; });
-  const isEvd = props.id === 'EVD';
   return React.createElement('div', { className: 'stack', style: { gap: 20 } }, [
     React.createElement('div', { key: 'hd', className: 'stack', style: { gap: 10 } }, [
       React.createElement('span', { key: 'c', className: 'mono', style: { fontSize: 12, color: 'var(--ink-faint)' } }, agent.code + ' · ' + agent.layer + ' agent'),
@@ -67,28 +60,20 @@ function AgentView(props) {
       React.createElement('p', { key: 'b', style: { fontSize: 14.5, color: 'var(--ink-soft)', lineHeight: 1.5 } }, agent.blurb)
     ]),
     React.createElement('hr', { key: 'r', className: 'rule' }),
-    React.createElement('div', { key: 'lab', className: 'kicker' }, isEvd ? 'Evidence still needed' : (claims.length + ' claim' + (claims.length === 1 ? '' : 's') + ' reviewed')),
-
-    isEvd
-      ? React.createElement('div', { key: 'gaps', className: 'stack', style: { gap: 10 } }, EVIDENCE_GAPS.map(function (g, i) {
-          return React.createElement('div', { key: i, className: 'row', style: { gap: 10, alignItems: 'flex-start', fontSize: 14, lineHeight: 1.5 } }, [
-            React.createElement('span', { key: 'i', style: { marginTop: 3 } }, React.createElement(SeverityIcon, { tier: 'medium', size: 12 })),
-            React.createElement('span', { key: 't' }, g)
-          ]);
-        }))
-      : React.createElement('div', { key: 'list', className: 'stack', style: { gap: 8 } }, claims.map(function (c) {
-          return React.createElement('button', {
-            key: c.id,
-            onClick: function () { props.onNavigate({ type: 'issue', id: c.id }); },
-            style: { textAlign: 'left', border: '1px solid var(--hair)', background: 'var(--glass-strong)', borderRadius: 4, padding: '13px 15px', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 9 }
-          }, [
-            React.createElement('div', { key: 'r', className: 'spread', style: { gap: 10 } }, [
-              React.createElement('span', { key: 'id', className: 'mono', style: { fontSize: 11, color: 'var(--ink-faint)' } }, c.id),
-              React.createElement(StatusBadge, { key: 'b', statusKey: c.status })
-            ]),
-            React.createElement('span', { key: 't', style: { fontSize: 13.5, lineHeight: 1.45 } }, '“' + c.text + '”')
-          ]);
-        }))
+    React.createElement('div', { key: 'lab', className: 'kicker' }, claims.length + ' claim' + (claims.length === 1 ? '' : 's') + ' reviewed'),
+    React.createElement('div', { key: 'list', className: 'stack', style: { gap: 8 } }, claims.map(function (c) {
+      return React.createElement('button', {
+        key: c.id,
+        onClick: function () { props.onNavigate({ type: 'issue', id: c.id }); },
+        style: { textAlign: 'left', border: '1px solid var(--hair)', background: 'var(--glass-strong)', borderRadius: 4, padding: '13px 15px', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 9 }
+      }, [
+        React.createElement('div', { key: 'r', className: 'spread', style: { gap: 10 } }, [
+          React.createElement('span', { key: 'id', className: 'mono', style: { fontSize: 11, color: 'var(--ink-faint)' } }, c.id),
+          React.createElement(StatusBadge, { key: 'b', statusKey: c.status })
+        ]),
+        React.createElement('span', { key: 't', style: { fontSize: 13.5, lineHeight: 1.45 } }, '“' + c.text + '”')
+      ]);
+    }))
   ]);
 }
 
