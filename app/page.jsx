@@ -11,16 +11,17 @@ import { NewCheck } from '@/components/pages/NewCheck';
 import { Results } from '@/components/pages/Results';
 import { PdfExport } from '@/components/pages/PdfExport';
 import { Profile } from '@/components/pages/Profile';
+import { Editor } from '@/components/pages/Editor';
 
 const NAV_PUBLIC = [
   { route: 'landing', label: 'Overview' },
   { route: 'results', label: 'Sample report' },
-  { route: 'calm', label: 'Just calm' }
+  { route: 'calm', label: 'Take a break' }
 ];
 const NAV_AUTHED = [
   { route: 'dashboard', label: 'Dashboard' },
-  { route: 'results', label: 'Audit' },
-  { route: 'calm', label: 'Just calm' }
+  { route: 'results', label: 'Sample report' },
+  { route: 'calm', label: 'Take a break' }
 ];
 
 function readRoute() {
@@ -53,7 +54,7 @@ function App() {
     }
   }
 
-  const needsAuth = (route === 'dashboard' || route === 'profile');
+  const needsAuth = (route === 'dashboard' || route === 'profile' || route === 'editor');
   const effectiveRoute = (needsAuth && !authed) ? 'login' : route;
 
   let body;
@@ -64,7 +65,17 @@ function App() {
   else if (effectiveRoute === 'results') body = React.createElement(Results, { nav: nav });
   else if (effectiveRoute === 'pdf') body = React.createElement(PdfExport, { nav: nav });
   else if (effectiveRoute === 'profile') body = React.createElement(Profile, { nav: nav });
-  else if (effectiveRoute === 'calm') body = null;
+  else if (effectiveRoute === 'editor') body = React.createElement(Editor, { nav: nav });
+  else if (effectiveRoute === 'calm') body = React.createElement('div', {
+    style: {
+      position: 'fixed', inset: 0,
+      display: 'grid', placeItems: 'center',
+      pointerEvents: 'none', zIndex: 1, padding: '80px 24px 180px'
+    }
+  }, React.createElement('img', {
+    src: '/just-breathe-loop.svg', alt: '',
+    style: { width: 'min(620px, 70vw)', height: 'auto', display: 'block' }
+  }));
   else body = React.createElement(Landing, { nav: nav });
 
   const showChrome = effectiveRoute !== 'login';

@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { StatusBadge, SeverityIcon } from './shared';
 import { STATUS, CLAIMS, claimById } from '@/lib/dataAudit';
 import { AGENT_BY_CODE } from '@/lib/data';
+import { useApp } from '@/lib/appState';
 
 function DrawerField(props) {
   return React.createElement('div', { className: 'stack', style: { gap: 6 } }, [
@@ -16,9 +17,23 @@ function DrawerField(props) {
 
 function IssueView(props) {
   const c = claimById(props.id);
+  const { setEditorTarget } = useApp();
   if (!c) return null;
   const agent = AGENT_BY_CODE[c.agent];
+
+  function openInEditor() {
+    setEditorTarget({ focusClaimId: c.id });
+    if (props.onOpenEditor) props.onOpenEditor();
+  }
+
+  const fromAgent = props.from && props.from.type === 'agent' ? AGENT_BY_CODE[props.from.id] : null;
+
   return React.createElement('div', { className: 'stack', style: { gap: 22 } }, [
+    fromAgent ? React.createElement('button', {
+      key: 'back', className: 'kicker',
+      style: { background: 'transparent', border: 0, padding: 0, cursor: 'pointer', textAlign: 'left', color: 'var(--ink-faint)' },
+      onClick: function () { if (props.onNavigate) props.onNavigate(props.from); }
+    }, '← Back to ' + fromAgent.code + ' · ' + fromAgent.name) : null,
     React.createElement('div', { key: 'hd', className: 'spread', style: { alignItems: 'flex-start' } }, [
       React.createElement('div', { key: 'l', className: 'stack', style: { gap: 8 } }, [
         React.createElement('span', { key: 'id', className: 'mono', style: { fontSize: 12, color: 'var(--ink-faint)' } }, 'Issue ' + c.id),
@@ -45,14 +60,28 @@ function IssueView(props) {
       ? React.createElement('div', { key: 'fix', className: 'glass', style: { background: 'rgba(22,20,15,0.04)', border: '1px solid var(--hair)', borderRadius: 4, padding: '16px 18px' } },
           React.createElement(DrawerField, { label: 'Suggested rewrite' }, c.fix))
       : React.createElement('div', { key: 'ok', className: 'row', style: { gap: 10, color: 'var(--ink-soft)', fontSize: 13.5 } },
-          React.createElement(SeverityIcon, { tier: 'verified', size: 13 }), 'No change required — this claim checks out.')
+          React.createElement(SeverityIcon, { tier: 'verified', size: 13 }), 'No change required — this claim checks out.'),
+    c.fixAction ? React.createElement('button', {
+      key: 'edit', className: 'btn btn-primary', onClick: openInEditor
+    }, [
+      'Fix in editor',
+      React.createElement('span', { key: 'ar', style: { marginLeft: 4 } }, '→')
+    ]) : null
   ]);
 }
 
 function AgentView(props) {
   const agent = AGENT_BY_CODE[props.id];
+  const { setEditorTarget } = useApp();
   if (!agent) return null;
   const claims = CLAIMS.filter(function (c) { return c.agent === props.id; });
+  const firstFixable = claims.find(function (c) { return c.fixAction; });
+
+  function openAllInEditor() {
+    setEditorTarget(firstFixable ? { focusClaimId: firstFixable.id } : {});
+    if (props.onOpenEditor) props.onOpenEditor();
+  }
+
   return React.createElement('div', { className: 'stack', style: { gap: 20 } }, [
     React.createElement('div', { key: 'hd', className: 'stack', style: { gap: 10 } }, [
       React.createElement('span', { key: 'c', className: 'mono', style: { fontSize: 12, color: 'var(--ink-faint)' } }, agent.code + ' · ' + agent.layer + ' agent'),
@@ -64,7 +93,7 @@ function AgentView(props) {
     React.createElement('div', { key: 'list', className: 'stack', style: { gap: 8 } }, claims.map(function (c) {
       return React.createElement('button', {
         key: c.id,
-        onClick: function () { props.onNavigate({ type: 'issue', id: c.id }); },
+        onClick: function () { props.onNavigate({ type: 'issue', id: c.id, from: { type: 'agent', id: props.id } }); },
         style: { textAlign: 'left', border: '1px solid var(--hair)', background: 'var(--glass-strong)', borderRadius: 4, padding: '13px 15px', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 9 }
       }, [
         React.createElement('div', { key: 'r', className: 'spread', style: { gap: 10 } }, [
@@ -73,7 +102,13 @@ function AgentView(props) {
         ]),
         React.createElement('span', { key: 't', style: { fontSize: 13.5, lineHeight: 1.45 } }, '“' + c.text + '”')
       ]);
-    }))
+    })),
+    firstFixable ? React.createElement('button', {
+      key: 'edit', className: 'btn btn-primary', onClick: openAllInEditor
+    }, [
+      'Open all in editor',
+      React.createElement('span', { key: 'ar', style: { marginLeft: 4 } }, '→')
+    ]) : null
   ]);
 }
 
@@ -106,8 +141,11 @@ export function Drawer(props) {
       ]),
       React.createElement('div', { key: 'body', style: { padding: '26px', overflowY: 'auto', flex: 1, minHeight: 0 } },
         isAgent
-          ? React.createElement(AgentView, { id: view.id, onNavigate: props.onNavigate })
-          : React.createElement(IssueView, { id: view.id }))
+          ? React.createElement(AgentView, { id: view.id, onNavigate: props.onNavigate, onOpenEditor: function () { props.onOpenEditor && props.onOpenEditor(); } })
+          : React.createElement(IssueView, {
+              id: view.id, from: view.from, onNavigate: props.onNavigate,
+              onOpenEditor: function () { props.onOpenEditor && props.onOpenEditor(); }
+            }))
     ])
   ]);
   return createPortal(tree, document.body);
