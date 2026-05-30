@@ -17,7 +17,7 @@ export function Dashboard(props) {
 
   function openRun(r) {
     if (r.statusTier === 'low') return;
-    go('results');
+    go('report');
   }
 
   function startRecheck(r) {

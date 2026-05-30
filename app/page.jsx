@@ -12,15 +12,16 @@ import { Results } from '@/components/pages/Results';
 import { PdfExport } from '@/components/pages/PdfExport';
 import { Profile } from '@/components/pages/Profile';
 import { Editor } from '@/components/pages/Editor';
+import { Demo } from '@/components/pages/Demo';
 
 const NAV_PUBLIC = [
-  { route: 'landing', label: 'Overview' },
-  { route: 'results', label: 'Sample report' },
+  { route: 'demo', label: 'Demo' },
+  { route: 'samplereport', label: 'Sample report' },
   { route: 'calm', label: 'Take a break' }
 ];
 const NAV_AUTHED = [
+  { route: 'demo', label: 'Demo' },
   { route: 'dashboard', label: 'Dashboard' },
-  { route: 'results', label: 'Sample report' },
   { route: 'calm', label: 'Take a break' }
 ];
 
@@ -59,10 +60,12 @@ function App() {
 
   let body;
   if (effectiveRoute === 'landing') body = React.createElement(Landing, { nav: nav });
+  else if (effectiveRoute === 'demo') body = React.createElement(Demo, { nav: nav });
   else if (effectiveRoute === 'login') body = React.createElement(Auth, { nav: nav, onAuth: login });
   else if (effectiveRoute === 'dashboard') body = React.createElement(Dashboard, { nav: nav });
   else if (effectiveRoute === 'new') body = React.createElement(NewCheck, { nav: nav });
-  else if (effectiveRoute === 'results') body = React.createElement(Results, { nav: nav });
+  else if (effectiveRoute === 'samplereport') body = React.createElement(Results, { nav: nav, source: 'sample' });
+  else if (effectiveRoute === 'report') body = React.createElement(Results, { nav: nav, source: 'report' });
   else if (effectiveRoute === 'pdf') body = React.createElement(PdfExport, { nav: nav });
   else if (effectiveRoute === 'profile') body = React.createElement(Profile, { nav: nav });
   else if (effectiveRoute === 'editor') body = React.createElement(Editor, { nav: nav });

@@ -37,7 +37,7 @@ export function Landing(props) {
           'FinalGuard breaks a document into individual claims, routes each to the right specialist verifier, and returns one clear audit of what is supported, unsupported, risky or outdated. It reports evidence and risk — never that a document is "safe".'),
         React.createElement('div', { key: 'cta', className: 'row', style: { gap: 12, marginTop: 38, flexWrap: 'wrap' } }, [
           React.createElement('button', { key: 'r', className: 'btn btn-primary btn-lg', onClick: function () { go('new'); } }, 'Run a check', React.createElement(Arrow, null)),
-          React.createElement('button', { key: 's', className: 'btn btn-ghost btn-lg', onClick: function () { go('results'); } }, 'View sample report')
+          React.createElement('button', { key: 's', className: 'btn btn-ghost btn-lg', onClick: function () { go('samplereport'); } }, 'View sample report')
         ])
       ])
     ),

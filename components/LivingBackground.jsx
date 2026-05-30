@@ -48,10 +48,8 @@ export function LivingBackground() {
         for (let c = 0; c < cols; c++) {
           const el = document.createElement('div');
           el.className = 'fg-sheet';
-          const jx = (Math.random() - 0.5) * 7;
-          const jy = (Math.random() - 0.5) * 7;
           frag.appendChild(el);
-          sheets.push({ r: r, c: c, el: el, baseX: c * cellW + jx, baseY: r * cellH + jy });
+          sheets.push({ r: r, c: c, el: el, baseX: c * cellW, baseY: r * cellH });
         }
       }
       host.appendChild(frag);
