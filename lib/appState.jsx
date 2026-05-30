@@ -11,7 +11,9 @@ const Ctx = React.createContext({
   addCredits: function () {},
   spendCredits: function () {},
   recheckTarget: null,
-  setRecheckTarget: function () {}
+  setRecheckTarget: function () {},
+  editorTarget: null,
+  setEditorTarget: function () {}
 });
 
 const STARTING_CREDITS = 100;
@@ -20,6 +22,7 @@ export function AppProvider(props) {
   const [authed, setAuthed] = React.useState(false);
   const [credits, setCredits] = React.useState(STARTING_CREDITS);
   const [recheckTarget, setRecheckTarget] = React.useState(null);
+  const [editorTarget, setEditorTarget] = React.useState(null);
 
   const value = React.useMemo(function () {
     return {
@@ -30,9 +33,11 @@ export function AppProvider(props) {
       addCredits: function (n) { setCredits(function (c) { return c + n; }); },
       spendCredits: function (n) { setCredits(function (c) { return Math.max(0, c - n); }); },
       recheckTarget: recheckTarget,
-      setRecheckTarget: setRecheckTarget
+      setRecheckTarget: setRecheckTarget,
+      editorTarget: editorTarget,
+      setEditorTarget: setEditorTarget
     };
-  }, [authed, credits, recheckTarget]);
+  }, [authed, credits, recheckTarget, editorTarget]);
 
   return React.createElement(Ctx.Provider, { value: value }, props.children);
 }

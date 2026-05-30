@@ -3,8 +3,7 @@
 
 import React from 'react';
 import { Page, StatusBadge, LogoMark } from '../shared';
-import { SUMMARY, CLAIMS, TIER_ORDER, tierOf } from '@/lib/dataAudit';
-import { ROUTED, AGENT_BY_CODE } from '@/lib/data';
+import { SUMMARY, CLAIMS, TIER_ORDER, tierOf, refOf } from '@/lib/dataAudit';
 
 function PdfMeta(props) {
   return React.createElement('div', { className: 'row', style: { gap: 0, flexWrap: 'wrap' } }, props.items.map(function (it, i) {
@@ -90,7 +89,7 @@ export function PdfExport(props) {
         return React.createElement('div', { key: c.id, className: 'pdf-finding' }, [
           React.createElement('div', { key: 'h', className: 'spread', style: { alignItems: 'flex-start', gap: 14 } }, [
             React.createElement('div', { key: 'l', style: { flex: 1 } }, [
-              React.createElement('span', { key: 'id', className: 'mono', style: { fontSize: 11, color: '#999' } }, c.id + ' · ' + c.type),
+              React.createElement('span', { key: 'id', className: 'mono', style: { fontSize: 11, color: '#999' } }, refOf(c.id) + ' · ' + c.type),
               React.createElement('div', { key: 't', style: { fontSize: 14, fontWeight: 500, marginTop: 4, lineHeight: 1.4 } }, '“' + c.text + '”')
             ]),
             React.createElement(StatusBadge, { key: 'b', statusKey: c.status })
@@ -105,14 +104,14 @@ export function PdfExport(props) {
       PdfBlock('2 · Claim-by-claim audit', [
         React.createElement('div', { key: 'tbl', className: 'pdf-table' }, [
           React.createElement('div', { key: 'h', className: 'pdf-trow pdf-thead' }, [
-            React.createElement('span', { key: 1 }, 'Claim'), React.createElement('span', { key: 2 }, 'Type'), React.createElement('span', { key: 3 }, 'Status'), React.createElement('span', { key: 4 }, 'Agent')
+            React.createElement('span', { key: 1 }, 'Claim'), React.createElement('span', { key: 2 }, 'Type'), React.createElement('span', { key: 3 }, 'Status'), React.createElement('span', { key: 4 }, 'Reference')
           ]),
           claims.map(function (c) {
             return React.createElement('div', { key: c.id, className: 'pdf-trow' }, [
               React.createElement('span', { key: 1, style: { fontSize: 12 } }, '“' + c.text + '”'),
               React.createElement('span', { key: 2, style: { fontSize: 12, color: '#555' } }, c.type),
               React.createElement('span', { key: 3 }, React.createElement(StatusBadge, { statusKey: c.status })),
-              React.createElement('span', { key: 4, className: 'mono', style: { fontSize: 11, color: '#555' } }, c.agent)
+              React.createElement('span', { key: 4, className: 'mono', style: { fontSize: 11, color: '#555' } }, refOf(c.id))
             ]);
           })
         ])
@@ -120,8 +119,8 @@ export function PdfExport(props) {
 
       PdfBlock('3 · Broken links & missing sources', [
         React.createElement('ul', { key: 'ul', className: 'pdf-list' }, [
-          React.createElement('li', { key: 1 }, 'northwall-freight.co.uk/tariff-2023 — returns 404, no archived copy (C-10).'),
-          React.createElement('li', { key: 2 }, 'Marchetti v Crowne Holdings [2021] EWHC 4412 (Comm) — citation does not exist in any reporter (C-04).')
+          React.createElement('li', { key: 1 }, 'northwall-freight.co.uk/tariff-2023 — returns 404, no archived copy (' + refOf('C-10') + ').'),
+          React.createElement('li', { key: 2 }, 'Marchetti v Crowne Holdings [2021] EWHC 4412 (Comm) — citation does not exist in any reporter (' + refOf('C-04') + ').')
         ])
       ]),
 
@@ -135,7 +134,7 @@ export function PdfExport(props) {
 
       PdfBlock('5 · Suggested rewrites', rewrites.map(function (c) {
         return React.createElement('div', { key: c.id, className: 'pdf-finding' }, [
-          React.createElement('div', { key: 'id', className: 'mono', style: { fontSize: 11, color: '#999' } }, c.id),
+          React.createElement('div', { key: 'id', className: 'mono', style: { fontSize: 11, color: '#999' } }, refOf(c.id)),
           React.createElement('div', { key: 'o', style: { fontSize: 13, marginTop: 4, color: '#777', textDecoration: 'line-through' } }, '“' + c.text + '”'),
           React.createElement('div', { key: 'n', style: { fontSize: 13, marginTop: 6, lineHeight: 1.5 } }, c.fix)
         ]);
@@ -143,23 +142,8 @@ export function PdfExport(props) {
 
       PdfBlock('6 · Human-review checklist', [
         React.createElement('ul', { key: 'ul', className: 'pdf-list pdf-check' }, humanItems.map(function (c) {
-          return React.createElement('li', { key: c.id }, c.id + ' — ' + c.issue + '.');
+          return React.createElement('li', { key: c.id }, refOf(c.id) + ' — ' + c.issue + '.');
         }))
-      ]),
-
-      PdfBlock('7 · Agent run log', [
-        React.createElement('div', { key: 'log', className: 'pdf-log' }, ROUTED.map(function (a) {
-          const agent = AGENT_BY_CODE[a.code];
-          return React.createElement('div', { key: a.code, className: 'pdf-log-row' }, [
-            React.createElement('span', { key: 'c', className: 'mono', style: { color: '#999' } }, agent.code),
-            React.createElement('span', { key: 'n' }, agent.name),
-            React.createElement('span', { key: 'd', className: 'mono', style: { color: '#999' } }, (a.dur / 1000).toFixed(1) + 's'),
-            React.createElement('span', { key: 's', className: 'mono', style: { color: '#999', textAlign: 'right' } }, 'OK')
-          ]);
-        }).concat([
-          React.createElement('div', { key: 'edt', className: 'pdf-log-row' }, [React.createElement('span', { key: 1, className: 'mono', style: { color: '#999' } }, 'EDT'), React.createElement('span', { key: 2 }, 'Editor'), React.createElement('span', { key: 3, className: 'mono', style: { color: '#999' } }, '1.7s'), React.createElement('span', { key: 4, className: 'mono', style: { color: '#999', textAlign: 'right' } }, 'OK')]),
-          React.createElement('div', { key: 'grd', className: 'pdf-log-row' }, [React.createElement('span', { key: 1, className: 'mono', style: { color: '#999' } }, 'GRD'), React.createElement('span', { key: 2 }, 'Final Source & Link Review'), React.createElement('span', { key: 3, className: 'mono', style: { color: '#999' } }, '1.7s'), React.createElement('span', { key: 4, className: 'mono', style: { color: '#999', textAlign: 'right' } }, 'PASS')])
-        ]))
       ]),
 
       React.createElement('div', { key: 'foot', className: 'pdf-foot' },

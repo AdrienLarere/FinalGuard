@@ -452,7 +452,11 @@ function Processing(props) {
   ];
 
   return React.createElement('div', { className: 'fade-up', style: { maxWidth: 1080, margin: '0 auto' } }, [
-    React.createElement(Drawer, { key: 'dr', view: drawer, onClose: function () { setDrawer(null); }, onNavigate: setDrawer }),
+    React.createElement(Drawer, {
+      key: 'dr', view: drawer,
+      onClose: function () { setDrawer(null); }, onNavigate: setDrawer,
+      onOpenEditor: function () { setDrawer(null); go('editor'); }
+    }),
 
     React.createElement('div', { key: 'top', className: 'glass-strong glass', style: { padding: '30px 36px 26px', marginBottom: 16 } }, [
       React.createElement('div', { key: 'row', className: 'spread', style: { alignItems: 'center', gap: 28, flexWrap: 'wrap' } }, [

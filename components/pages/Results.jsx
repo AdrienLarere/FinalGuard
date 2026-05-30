@@ -4,6 +4,7 @@
 import React from 'react';
 import { Page, StatusBadge, SeverityIcon } from '../shared';
 import { Drawer } from '../Drawer';
+import { DemoBanner } from '../DemoBanner';
 import { DOC } from '@/lib/dataDoc';
 import { CLAIMS, SUMMARY, CATEGORIES, TIER_ORDER, tierOf, claimById } from '@/lib/dataAudit';
 import { ROUTED, AGENT_BY_CODE } from '@/lib/data';
@@ -106,7 +107,12 @@ export function Results(props) {
   ];
 
   return React.createElement(Page, { style: { maxWidth: 1180, margin: '0 auto', padding: '32px 28px 90px' } }, [
-    React.createElement(Drawer, { key: 'dr', view: drawer, onClose: function () { setDrawer(null); }, onNavigate: setDrawer }),
+    React.createElement(DemoBanner, { key: 'demo', text: 'TEST DATA' }),
+    React.createElement(Drawer, {
+      key: 'dr', view: drawer,
+      onClose: function () { setDrawer(null); }, onNavigate: setDrawer,
+      onOpenEditor: function () { setDrawer(null); go('editor'); }
+    }),
 
     savedNote ? React.createElement('div', { key: 'note', className: 'glass', style: { position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)', zIndex: 70, padding: '12px 20px', fontSize: 13.5 } }, savedNote) : null,
 
@@ -125,8 +131,8 @@ export function Results(props) {
       React.createElement('div', { key: 'r', className: 'stack', style: { gap: 12, alignItems: 'flex-end' } }, [
         React.createElement(StatusBadge, { key: 'ov', label: 'Review needed', tier: 'high' }),
         React.createElement('div', { key: 'ex', className: 'row', style: { gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' } }, [
-          React.createElement('button', { key: 'p', className: 'btn btn-primary btn-sm', onClick: function () { go('pdf'); } }, 'Export PDF report'),
-          React.createElement(ExportBtn, { key: 'd', onClick: function () { note('Marked-up document downloaded.'); } }, 'Marked-up doc'),
+          React.createElement('button', { key: 'ed', className: 'btn btn-primary btn-sm', onClick: function () { go('editor'); } }, 'Open in editor'),
+          React.createElement('button', { key: 'p', className: 'btn btn-ghost btn-sm', onClick: function () { go('pdf'); } }, 'Export PDF report'),
           React.createElement(ExportBtn, { key: 'c', onClick: function () { note('Report summary copied to clipboard.'); } }, 'Copy summary'),
           React.createElement(ExportBtn, { key: 's', onClick: function () { note('Saved to workspace.'); } }, 'Save')
         ])
@@ -144,10 +150,13 @@ export function Results(props) {
     React.createElement('div', { key: 'cats', style: { marginBottom: 16 } }, [
       React.createElement('div', { key: 'k', className: 'kicker', style: { marginBottom: 12 } }, 'Risk categories'),
       React.createElement('div', { key: 'g', className: 'cat-grid' }, CATEGORIES.map(function (cat) {
-        return React.createElement('div', { key: cat.key, className: 'cat-card' }, [
+        return React.createElement('button', {
+          key: cat.key, className: 'cat-card',
+          onClick: function () { setDrawer({ type: 'agent', id: cat.agent }); }
+        }, [
           React.createElement('div', { key: 't', className: 'spread' }, [
             React.createElement('span', { key: 'c', className: 'cat-count tnum' }, cat.count),
-            React.createElement('span', { key: 'i', style: { display: 'inline-flex', width: 24, height: 24, border: '1px solid var(--hair)', borderRadius: 4, alignItems: 'center', justifyContent: 'center' } }, React.createElement(SeverityIcon, { tier: cat.tier, size: 12 }))
+            React.createElement('span', { key: 'i', style: { display: 'inline-flex', width: 24, height: 24, border: '1px solid var(--hair)', borderRadius: 4, alignItems: 'center', justifyContent: 'center' } }, React.createElement(SeverityIcon, { tier: 'medium', size: 12 }))
           ]),
           React.createElement('span', { key: 'l', className: 'cat-label' }, cat.label)
         ]);
