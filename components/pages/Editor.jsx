@@ -5,39 +5,26 @@ import React from 'react';
 import { Arrow } from '../shared';
 import { DocCanvas } from '../editor/DocCanvas';
 import { FixSidebar } from '../editor/FixSidebar';
-import { DOC } from '@/lib/dataDoc';
-import { CLAIMS } from '@/lib/dataAudit';
 import {
-  createEditorState, applyFix, skipFix, reopenFix, applyAllAuto,
-  undo, resetAll, saveState, loadState
+  createEditorState, applyFix, skipFix, reopenFix, applyAllAuto, undo
 } from '@/lib/editor';
 import { toMarkdown, download } from '@/lib/exporters';
 import { useApp } from '@/lib/appState';
-
-const RUN_ID = 'sample';
+import { activeReport } from '@/lib/activeReport';
 
 export function Editor(props) {
   const go = props.nav;
-  const { editorTarget, setEditorTarget } = useApp();
+  const { editorTarget, setEditorTarget, reportSource } = useApp();
+  const { DOC, CLAIMS } = activeReport(reportSource);
+  const backRoute = reportSource === 'report' ? 'report' : 'samplereport';
 
-  const [state, setState] = React.useState(function () { return createEditorState(DOC, CLAIMS); });
-  const [hydrated, setHydrated] = React.useState(false);
+  /* No localStorage hydration — every mount of the editor starts pristine.
+     Previous runs of the demo shouldn't make findings look pre-applied. */
+  const [state, setState] = React.useState(function () { return createEditorState(DOC, CLAIMS, reportSource); });
   const [focusedId, setFocusedId] = React.useState(null);
   const [toast, setToast] = React.useState('');
   const focusRefs = React.useRef({}).current;
   const fixRefs = React.useRef({}).current;
-
-  /* Hydrate from localStorage after mount (avoids SSR mismatch). */
-  React.useEffect(function () {
-    const saved = loadState(RUN_ID);
-    if (saved) setState(saved);
-    setHydrated(true);
-  }, []);
-
-  /* Persist on every change (after first hydration). */
-  React.useEffect(function () {
-    if (hydrated) saveState(state, RUN_ID);
-  }, [state, hydrated]);
 
   /* Consume incoming focus target. */
   React.useEffect(function () {
@@ -66,9 +53,12 @@ export function Editor(props) {
 
   function onApply(claimId, payload) {
     setState(function (s) { return applyFix(s, claimId, payload); });
+    /* Drop the orange focus so the green applied state can show through. */
+    setFocusedId(null);
   }
   function onSkip(claimId) {
     setState(function (s) { return skipFix(s, claimId); });
+    setFocusedId(null);
   }
   function onReopen(claimId) {
     setState(function (s) { return reopenFix(s, claimId); });
@@ -79,12 +69,13 @@ export function Editor(props) {
       notify('Applied ' + r.count + ' auto-fix' + (r.count === 1 ? '' : 'es') + '.');
       return r.state;
     });
+    setFocusedId(null);
   }
   function onUndo() {
     setState(function (s) { return undo(s); });
   }
   function onResetAll() {
-    setState(createEditorState(DOC, CLAIMS));
+    setState(createEditorState(DOC, CLAIMS, reportSource));
     notify('Reset to original.');
   }
   function onExport() {
@@ -101,7 +92,7 @@ export function Editor(props) {
 
     React.createElement('div', { key: 'tb', className: 'ed-toolbar glass-strong glass' }, [
       React.createElement('div', { key: 'l', className: 'row', style: { gap: 14 } }, [
-        React.createElement('button', { key: 'b', className: 'btn btn-ghost btn-sm', onClick: function () { go('results'); } }, '← Back to report'),
+        React.createElement('button', { key: 'b', className: 'btn btn-ghost btn-sm', onClick: function () { go(backRoute); } }, '← Back to report'),
         React.createElement('div', { key: 'n', className: 'stack', style: { gap: 2 } }, [
           React.createElement('span', { key: 'k', className: 'kicker' }, 'Editor'),
           React.createElement('span', { key: 't', style: { fontSize: 14, fontWeight: 500 } }, state.title)

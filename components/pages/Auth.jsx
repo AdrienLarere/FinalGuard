@@ -15,8 +15,22 @@ export function Auth(props) {
     go('dashboard');
   }
 
+  function goBack() {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      window.history.back();
+    } else {
+      go('demo');
+    }
+  }
+
   return React.createElement(Page, { style: { minHeight: 'calc(100vh - 0px)', display: 'grid', placeItems: 'center', padding: '48px 24px' } },
-    React.createElement('div', { className: 'glass-strong glass', style: { width: 'min(460px, 96vw)', padding: '40px 38px' } }, [
+    React.createElement('div', { className: 'glass-strong glass', style: { width: 'min(460px, 96vw)', padding: '40px 38px', position: 'relative' } }, [
+
+      React.createElement('button', {
+        key: 'back', className: 'kicker',
+        onClick: goBack, type: 'button',
+        style: { position: 'absolute', top: 20, left: 20, background: 'transparent', border: 0, padding: '6px 10px', cursor: 'pointer', color: 'var(--ink-faint)' }
+      }, '← Back'),
 
       React.createElement('div', { key: 'lg', style: { display: 'flex', justifyContent: 'center', marginBottom: 26 } }, React.createElement(Logo, { onClick: function () { go('landing'); } })),
 
@@ -41,7 +55,7 @@ export function Auth(props) {
         ]) : null,
         React.createElement('div', { key: 'email', className: 'field' }, [
           React.createElement('label', { key: 'l' }, 'Work email'),
-          React.createElement('input', { key: 'i', className: 'input', type: 'email', placeholder: 'you@firm.com', defaultValue: 'r.adeyemi@artemis-legal.com' })
+          React.createElement('input', { key: 'i', className: 'input', type: 'email', placeholder: 'you@firm.com', defaultValue: 'adrien.larere@artemis-legal.com' })
         ]),
         React.createElement('div', { key: 'pw', className: 'field' }, [
           React.createElement('div', { key: 'l', className: 'spread' }, [

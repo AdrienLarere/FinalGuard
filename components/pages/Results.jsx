@@ -5,9 +5,10 @@ import React from 'react';
 import { Page, StatusBadge, SeverityIcon } from '../shared';
 import { Drawer } from '../Drawer';
 import { DemoBanner } from '../DemoBanner';
-import { DOC } from '@/lib/dataDoc';
-import { CLAIMS, SUMMARY, CATEGORIES, TIER_ORDER, tierOf, claimById } from '@/lib/dataAudit';
+import { TIER_ORDER, tierOf } from '@/lib/dataAudit';
 import { ROUTED, AGENT_BY_CODE } from '@/lib/data';
+import { useApp } from '@/lib/appState';
+import { activeReport } from '@/lib/activeReport';
 
 function Legend() {
   const items = [
@@ -26,7 +27,8 @@ function Legend() {
 }
 
 function DocViewer(props) {
-  const doc = DOC;
+  const doc = props.doc;
+  const claimById = props.claimById;
   function renderPart(part, k) {
     if (typeof part === 'string') return part;
     const c = claimById(part.c);
@@ -37,25 +39,41 @@ function DocViewer(props) {
       onClick: function () { props.onOpen({ type: 'issue', id: part.c }); }
     }, part.t);
   }
+  function renderBlock(block, i) {
+    if (block && block.kind === 'table') {
+      return React.createElement('div', { key: i, className: 'doc-table-wrap' }, [
+        block.caption ? React.createElement('div', { key: 'c', className: 'kicker', style: { marginBottom: 8 } }, block.caption) : null,
+        React.createElement('table', { key: 't', className: 'doc-table' }, [
+          React.createElement('thead', { key: 'h' }, React.createElement('tr', null,
+            block.cols.map(function (col, ci) { return React.createElement('th', { key: ci }, col); }))),
+          React.createElement('tbody', { key: 'b' }, block.rows.map(function (row, ri) {
+            return React.createElement('tr', { key: ri }, row.map(function (cell, ci) {
+              return React.createElement('td', { key: ci }, cell);
+            }));
+          }))
+        ])
+      ]);
+    }
+    return React.createElement('p', { key: i }, block.map(function (part, k) { return renderPart(part, k); }));
+  }
   return React.createElement('div', { className: 'doc-view' }, [
     React.createElement('div', { key: 'hd', style: { marginBottom: 18 } }, [
       React.createElement('div', { key: 'c', className: 'mono faint', style: { fontSize: 11.5, letterSpacing: '.04em' } }, doc.court),
+      doc.claimNo ? React.createElement('div', { key: 'n', className: 'mono faint', style: { fontSize: 11.5, letterSpacing: '.04em', marginTop: 4 } }, doc.claimNo) : null,
       React.createElement('div', { key: 'p', style: { fontSize: 13, fontWeight: 500, marginTop: 8, lineHeight: 1.5 } }, doc.parties)
     ]),
     React.createElement('hr', { key: 'r', className: 'rule', style: { marginBottom: 4 } }),
     doc.sections.map(function (s) {
       return React.createElement('div', { key: s.id }, [
         React.createElement('h4', { key: 'h' }, s.title),
-        s.paras.map(function (p, i) {
-          return React.createElement('p', { key: i }, p.map(function (part, k) { return renderPart(part, k); }));
-        })
+        s.paras.map(function (p, i) { return renderBlock(p, i); })
       ]);
     })
   ]);
 }
 
 function AuditTable(props) {
-  const claims = CLAIMS.slice().sort(function (a, b) {
+  const claims = props.claims.slice().sort(function (a, b) {
     return TIER_ORDER[tierOf(b.status)] - TIER_ORDER[tierOf(a.status)];
   });
   return React.createElement('div', null, [
@@ -89,8 +107,18 @@ function ExportBtn(props) {
 
 export function Results(props) {
   const go = props.nav;
-  const S = SUMMARY;
-  const [view, setView] = React.useState('document');
+  const { authed, reportSource, setReportSource } = useApp();
+  const incomingSource = props.source || 'sample';
+  React.useEffect(function () {
+    if (reportSource !== incomingSource) setReportSource(incomingSource);
+  }, [incomingSource, reportSource, setReportSource]);
+  const data = activeReport(incomingSource);
+  const DOC = data.DOC;
+  const CLAIMS = data.CLAIMS;
+  const S = data.SUMMARY;
+  const CATEGORIES = data.CATEGORIES;
+  const claimById = data.claimById;
+  const [view, setView] = React.useState('table');
   const [drawer, setDrawer] = React.useState(null);
   const [savedNote, setSavedNote] = React.useState('');
 
@@ -107,7 +135,7 @@ export function Results(props) {
   ];
 
   return React.createElement(Page, { style: { maxWidth: 1180, margin: '0 auto', padding: '32px 28px 90px' } }, [
-    React.createElement(DemoBanner, { key: 'demo', text: 'TEST DATA' }),
+    incomingSource === 'sample' ? React.createElement(DemoBanner, { key: 'demo', text: 'TEST DATA' }) : null,
     React.createElement(Drawer, {
       key: 'dr', view: drawer,
       onClose: function () { setDrawer(null); }, onNavigate: setDrawer,
@@ -121,7 +149,7 @@ export function Results(props) {
         React.createElement('div', { key: 'b', className: 'row', style: { gap: 12 } }, [
           React.createElement('span', { key: 'crumb', className: 'kicker', style: { cursor: 'pointer' }, onClick: function () { go('dashboard'); } }, '← Dashboard'),
         ]),
-        React.createElement('h1', { key: 'h', style: { fontSize: 36, marginTop: 14 } }, 'Draft Particulars of Claim'),
+        React.createElement('h1', { key: 'h', style: { fontSize: 36, marginTop: 14 } }, DOC.title),
         React.createElement('div', { key: 'm', className: 'row', style: { gap: 8, marginTop: 12, flexWrap: 'wrap' } }, [
           React.createElement('span', { key: 's', className: 'chip' }, DOC.meta.type),
           React.createElement('span', { key: 'j', className: 'chip' }, DOC.meta.jurisdiction),
@@ -131,7 +159,7 @@ export function Results(props) {
       React.createElement('div', { key: 'r', className: 'stack', style: { gap: 12, alignItems: 'flex-end' } }, [
         React.createElement(StatusBadge, { key: 'ov', label: 'Review needed', tier: 'high' }),
         React.createElement('div', { key: 'ex', className: 'row', style: { gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' } }, [
-          React.createElement('button', { key: 'ed', className: 'btn btn-primary btn-sm', onClick: function () { go('editor'); } }, 'Open in editor'),
+          authed ? React.createElement('button', { key: 'ed', className: 'btn btn-primary btn-sm', onClick: function () { go('editor'); } }, 'Open in editor') : null,
           React.createElement('button', { key: 'p', className: 'btn btn-ghost btn-sm', onClick: function () { go('pdf'); } }, 'Export PDF report'),
           React.createElement(ExportBtn, { key: 'c', onClick: function () { note('Report summary copied to clipboard.'); } }, 'Copy summary'),
           React.createElement(ExportBtn, { key: 's', onClick: function () { note('Saved to workspace.'); } }, 'Save')
@@ -166,15 +194,15 @@ export function Results(props) {
     React.createElement('div', { key: 'main', className: 'glass-solid glass', style: { padding: '22px 26px' } }, [
       React.createElement('div', { key: 'bar', className: 'spread', style: { marginBottom: 18, flexWrap: 'wrap', gap: 14 } }, [
         React.createElement('div', { key: 'seg', className: 'seg' }, [
-          React.createElement('button', { key: 'd', className: view === 'document' ? 'on' : '', onClick: function () { setView('document'); } }, 'Document viewer'),
-          React.createElement('button', { key: 't', className: view === 'table' ? 'on' : '', onClick: function () { setView('table'); } }, 'Claim audit table')
+          React.createElement('button', { key: 't', className: view === 'table' ? 'on' : '', onClick: function () { setView('table'); } }, 'Claim audit table'),
+          React.createElement('button', { key: 'd', className: view === 'document' ? 'on' : '', onClick: function () { setView('document'); } }, 'Document viewer')
         ]),
         view === 'document' ? React.createElement(Legend, { key: 'leg' }) : React.createElement('span', { key: 'h', className: 'faint', style: { fontSize: 12.5 } }, 'Sorted by severity · click any row for the full sub-report')
       ]),
       React.createElement('hr', { key: 'r', className: 'rule', style: { marginBottom: view === 'document' ? 22 : 0 } }),
       view === 'document'
-        ? React.createElement('div', { key: 'dv', style: { maxWidth: 760 } }, React.createElement(DocViewer, { onOpen: setDrawer }))
-        : React.createElement(AuditTable, { key: 'at', onOpen: setDrawer })
+        ? React.createElement('div', { key: 'dv', style: { maxWidth: 760 } }, React.createElement(DocViewer, { doc: DOC, claimById: claimById, onOpen: setDrawer }))
+        : React.createElement(AuditTable, { key: 'at', claims: CLAIMS, onOpen: setDrawer })
     ]),
 
     React.createElement('div', { key: 'subs', className: 'glass-strong glass', style: { padding: '22px 26px', marginTop: 16 } }, [

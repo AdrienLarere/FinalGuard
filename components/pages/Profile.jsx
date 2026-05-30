@@ -2,7 +2,7 @@
 /* FinalGuard — Profile / account. Credits, top-ups (fake), logout. */
 
 import React from 'react';
-import { Page, Stat } from '../shared';
+import { Page, Stat, UserGlyph } from '../shared';
 import { useApp } from '@/lib/appState';
 
 const TOPUP_PRESETS = [25, 100, 250, 1000];
@@ -47,10 +47,10 @@ export function Profile(props) {
       React.createElement('div', { key: 'k', className: 'kicker', style: { marginBottom: 14 } }, 'Signed in as'),
       React.createElement('div', { key: 'row', className: 'spread', style: { gap: 18, flexWrap: 'wrap' } }, [
         React.createElement('div', { key: 'l', className: 'row', style: { gap: 16 } }, [
-          React.createElement('div', { key: 'a', className: 'avatar', title: 'Rashida Adeyemi' }, 'RA'),
+          React.createElement('div', { key: 'a', className: 'avatar', title: 'Adrien Larere' }, React.createElement(UserGlyph, null)),
           React.createElement('div', { key: 't', className: 'stack', style: { gap: 4 } }, [
-            React.createElement('span', { key: 'n', style: { fontSize: 16, fontWeight: 500 } }, 'Rashida Adeyemi'),
-            React.createElement('span', { key: 'e', className: 'muted', style: { fontSize: 13 } }, 'r.adeyemi@artemis-legal.com'),
+            React.createElement('span', { key: 'n', style: { fontSize: 16, fontWeight: 500 } }, 'Adrien Larere'),
+            React.createElement('span', { key: 'e', className: 'muted', style: { fontSize: 13 } }, 'adrien.larere@artemis-legal.com'),
             React.createElement('span', { key: 'w', className: 'faint', style: { fontSize: 12 } }, 'Workspace · Artemis Legal')
           ])
         ]),

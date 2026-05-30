@@ -186,7 +186,13 @@ export function FixCard(props) {
   return React.createElement('div', {
     ref: cardRef,
     className: 'fix-card' + (isFocused ? ' is-focused' : '') + ' fix-card--' + fix.status,
-    onClick: function () { onFocus(claim.id); }
+    onClick: function (e) {
+      /* Only focus when the user clicks on chrome, not on an Apply / Skip /
+         Reopen button or any form control. Otherwise the bubble re-focuses
+         the claim immediately after Editor.onApply just cleared focusedId. */
+      if (e.target.closest('button, input, label, select, textarea, a')) return;
+      onFocus(claim.id);
+    }
   }, [
     React.createElement('div', { key: 'h', className: 'spread', style: { gap: 10, alignItems: 'flex-start' } }, [
       React.createElement('div', { key: 'l', className: 'stack', style: { gap: 4 } }, [

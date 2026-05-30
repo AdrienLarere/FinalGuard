@@ -3,7 +3,9 @@
 
 import React from 'react';
 import { FixCard } from './FixCard';
-import { CLAIM_BY_ID, TIER_ORDER, tierOf, CATEGORIES } from '@/lib/dataAudit';
+import { TIER_ORDER, tierOf } from '@/lib/dataAudit';
+import { useApp } from '@/lib/appState';
+import { activeReport } from '@/lib/activeReport';
 
 const FILTERS = [
   { key: 'all', label: 'All' },
@@ -15,6 +17,8 @@ const FILTERS = [
 
 export function FixSidebar(props) {
   const { state, focusedId, onFocusClaim, onApply, onSkip, onReopen, fixRefMap } = props;
+  const { reportSource } = useApp();
+  const { CLAIM_BY_ID, CATEGORIES } = activeReport(reportSource);
   const [filter, setFilter] = React.useState('all');
   const [category, setCategory] = React.useState('all');
 

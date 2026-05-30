@@ -6,9 +6,10 @@ import { createPortal } from 'react-dom';
 import { Page, Stat, Arrow, SeverityIcon, StatusBadge } from '../shared';
 import { Drawer } from '../Drawer';
 import { ROUTED, AGENT_BY_CODE, RUNS, costForPages, recheckCost } from '@/lib/data';
-import { CLAIMS, STATUS, SUMMARY } from '@/lib/dataAudit';
+import { STATUS } from '@/lib/dataAudit';
 import { useApp } from '@/lib/appState';
 import { analyzeFile } from '@/lib/analyze';
+import { activeReport } from '@/lib/activeReport';
 
 const DOC_TYPES = ['Letter before action', 'Skeleton argument', 'Particulars of claim', 'Defence', 'Witness statement', 'Legal memo', 'Client advice note', 'Settlement letter', 'Contract review', 'Court filing', 'Other'];
 const JURIS = ['England & Wales', 'Scotland', 'Northern Ireland', 'EU', 'United States', 'Other'];
@@ -43,7 +44,7 @@ function CardForm(props) {
     ]),
     React.createElement('div', { key: 'name', className: 'field' }, [
       React.createElement('label', { key: 'l' }, 'Cardholder'),
-      React.createElement('input', { key: 'i', className: 'input', placeholder: 'R. Adeyemi', defaultValue: 'Rashida Adeyemi', required: true })
+      React.createElement('input', { key: 'i', className: 'input', placeholder: 'A. Larere', defaultValue: 'Adrien Larere', required: true })
     ]),
     React.createElement('div', { key: 'act', className: 'row', style: { gap: 10, marginTop: 6 } }, [
       React.createElement('button', { key: 's', className: 'btn btn-primary', style: { flex: 1 }, type: 'submit', disabled: paying },
@@ -76,7 +77,7 @@ function LoginForm(props) {
       'Sign in to pay from credits and skip the guest fee.'),
     React.createElement('div', { key: 'em', className: 'field' }, [
       React.createElement('label', { key: 'l' }, 'Work email'),
-      React.createElement('input', { key: 'i', className: 'input', type: 'email', placeholder: 'you@firm.com', defaultValue: 'r.adeyemi@artemis-legal.com', required: true })
+      React.createElement('input', { key: 'i', className: 'input', type: 'email', placeholder: 'you@firm.com', defaultValue: 'adrien.larere@artemis-legal.com', required: true })
     ]),
     React.createElement('div', { key: 'pw', className: 'field' }, [
       React.createElement('label', { key: 'l' }, 'Password'),
@@ -413,6 +414,7 @@ function Processing(props) {
   const start = React.useRef(typeof performance !== 'undefined' ? performance.now() : 0).current;
   const [now, setNow] = React.useState(0);
   const [drawer, setDrawer] = React.useState(null);
+  const { CLAIMS, SUMMARY } = activeReport('report');
 
   React.useEffect(function () {
     let raf;
@@ -426,6 +428,18 @@ function Processing(props) {
     return function () { cancelAnimationFrame(raf); };
   }, []);
 
+  /* Once the audit completes, give the user ~1.6s to register the "Audit complete"
+     state, then auto-navigate to the full report. The "Open full report" button
+     remains visible in case the user is still reading. */
+  const autoNavRef = React.useRef(false);
+  React.useEffect(function () {
+    if (autoNavRef.current) return;
+    if (now < sched.doneAt) return;
+    autoNavRef.current = true;
+    const id = setTimeout(function () { go('report'); }, 1600);
+    return function () { clearTimeout(id); };
+  }, [now, sched.doneAt, go]);
+
   const routed = ROUTED;
   const cardsVisible = now >= SCAN_END - 200;
   const doneCount = sched.finishes.filter(function (f) { return now >= f; }).length;
@@ -437,6 +451,10 @@ function Processing(props) {
   const finished = now >= sched.doneAt;
 
   const claims = CLAIMS;
+  /* Keep reportSource pointed at the report demo while NewCheck is mounted, so
+     any drawer opened from a finished agent card reads from the long doc. */
+  const { setReportSource } = useApp();
+  React.useEffect(function () { setReportSource('report'); }, [setReportSource]);
   const issuesSoFar = routed.reduce(function (acc, a, i) {
     if (now < sched.finishes[i]) return acc;
     return acc + claims.filter(function (c) { return c.agent === a.code && STATUS[c.status].tier !== 'verified'; }).length;
@@ -531,7 +549,7 @@ function Processing(props) {
         ]),
         React.createElement('div', { key: 'r', className: 'row', style: { gap: 10 } }, [
           React.createElement('button', { key: 'p', className: 'btn btn-ghost', onClick: function () { go('pdf'); } }, 'Export PDF'),
-          React.createElement('button', { key: 'o', className: 'btn btn-primary', onClick: function () { go('results'); } }, 'Open full report', React.createElement(Arrow, null))
+          React.createElement('button', { key: 'o', className: 'btn btn-primary', onClick: function () { go('report'); } }, 'Open full report', React.createElement(Arrow, null))
         ])
       ])) : null
   ]);

@@ -3,7 +3,9 @@
 
 import React from 'react';
 import { Page, StatusBadge, LogoMark } from '../shared';
-import { SUMMARY, CLAIMS, TIER_ORDER, tierOf, refOf } from '@/lib/dataAudit';
+import { TIER_ORDER, tierOf } from '@/lib/dataAudit';
+import { useApp } from '@/lib/appState';
+import { activeReport } from '@/lib/activeReport';
 
 function PdfMeta(props) {
   return React.createElement('div', { className: 'row', style: { gap: 0, flexWrap: 'wrap' } }, props.items.map(function (it, i) {
@@ -23,6 +25,9 @@ function PdfBlock(title, children) {
 
 export function PdfExport(props) {
   const go = props.nav;
+  const { reportSource } = useApp();
+  const { CLAIMS, SUMMARY, DOC, refOf } = activeReport(reportSource);
+  const backRoute = reportSource === 'report' ? 'report' : 'samplereport';
   const claims = CLAIMS.slice().sort(function (a, b) {
     return TIER_ORDER[tierOf(b.status)] - TIER_ORDER[tierOf(a.status)];
   });
@@ -34,7 +39,7 @@ export function PdfExport(props) {
 
     React.createElement('div', { key: 'bar', className: 'glass-strong glass print-hide', style: { padding: '14px 20px', marginBottom: 18, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 } }, [
       React.createElement('div', { key: 'l', className: 'row', style: { gap: 14 } }, [
-        React.createElement('span', { key: 'c', className: 'kicker', style: { cursor: 'pointer' }, onClick: function () { go('results'); } }, '← Back to report'),
+        React.createElement('span', { key: 'c', className: 'kicker', style: { cursor: 'pointer' }, onClick: function () { go(backRoute); } }, '← Back to report'),
         React.createElement('span', { key: 't', className: 'muted', style: { fontSize: 13 } }, 'Exported PDF preview')
       ]),
       React.createElement('div', { key: 'r', className: 'row', style: { gap: 8 } }, [
@@ -55,15 +60,15 @@ export function PdfExport(props) {
 
       React.createElement('div', { key: 'title', style: { marginTop: 32 } }, [
         React.createElement('div', { key: 'k', className: 'kicker', style: { color: '#999' } }, 'Document verification audit'),
-        React.createElement('h1', { key: 'h', style: { fontSize: 32, marginTop: 12 } }, 'Draft Particulars of Claim'),
+        React.createElement('h1', { key: 'h', style: { fontSize: 32, marginTop: 12 } }, DOC.title),
       ]),
 
       React.createElement('div', { key: 'meta', style: { marginTop: 24, paddingTop: 22, borderTop: '2px solid #16140f' } },
         React.createElement(PdfMeta, { items: [
-          { l: 'Document type', v: 'Particulars of claim' },
-          { l: 'Jurisdiction', v: 'England & Wales' },
-          { l: 'Intended use', v: 'File with court' },
-          { l: 'Uploaded by', v: 'R. Adeyemi' },
+          { l: 'Document type', v: DOC.meta.type },
+          { l: 'Jurisdiction', v: DOC.meta.jurisdiction },
+          { l: 'Intended use', v: DOC.meta.use },
+          { l: 'Uploaded by', v: 'A. Larere' },
           { l: 'Date', v: '30 May 2026' }
         ] })),
 
@@ -73,11 +78,17 @@ export function PdfExport(props) {
           React.createElement(StatusBadge, { key: 'b', label: 'Review needed', tier: 'high' })
         ]),
         React.createElement('p', { key: 'p', style: { fontSize: 14.5, lineHeight: 1.6, color: '#333', maxWidth: 720 } },
-          'FinalGuard checked 84 claims across 7 sections. 51 are verified or evidence-backed. 9 carry high or critical risk, including one citation that does not exist, a real authority cited for a proposition it does not support, an internal contradiction in the sum claimed, and two sources that no longer resolve. This report sets out each finding with a suggested remedy. It reports evidence and risk only and does not certify the document as legally safe.')
+          'FinalGuard checked ' + SUMMARY.claimsChecked + ' claims across ' + SUMMARY.sections + ' sections. ' + SUMMARY.verified + ' are verified or evidence-backed. ' + (SUMMARY.unsupported + SUMMARY.partial) + ' carry high or critical risk, including findings on citations, internal consistency, jurisdiction framing, calculation accuracy and broken sources. This report sets out each finding with a suggested remedy. It reports evidence and risk only and does not certify the document as legally safe.')
       ]),
 
       React.createElement('div', { key: 'stats', className: 'pdf-stats' }, [
-        ['84', 'Claims checked'], ['51', 'Verified'], ['12', 'Partial'], ['9', 'Unsupported'], ['3', 'Risky citations'], ['2', 'Broken links'], ['6', 'Human review']
+        [SUMMARY.claimsChecked, 'Claims checked'],
+        [SUMMARY.verified, 'Verified'],
+        [SUMMARY.partial, 'Partial'],
+        [SUMMARY.unsupported, 'Unsupported'],
+        [SUMMARY.citationRisks, 'Risky citations'],
+        [SUMMARY.brokenLinks, 'Broken links'],
+        [SUMMARY.humanReview, 'Human review']
       ].map(function (s, i) {
         return React.createElement('div', { key: i, className: 'pdf-stat' }, [
           React.createElement('div', { key: 'n', className: 'mono', style: { fontSize: 24, fontWeight: 500 } }, s[0]),

@@ -4,9 +4,10 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { StatusBadge, SeverityIcon } from './shared';
-import { STATUS, CLAIMS, claimById } from '@/lib/dataAudit';
+import { STATUS } from '@/lib/dataAudit';
 import { AGENT_BY_CODE } from '@/lib/data';
 import { useApp } from '@/lib/appState';
+import { activeReport } from '@/lib/activeReport';
 
 function DrawerField(props) {
   return React.createElement('div', { className: 'stack', style: { gap: 6 } }, [
@@ -16,8 +17,8 @@ function DrawerField(props) {
 }
 
 function IssueView(props) {
-  const c = claimById(props.id);
-  const { setEditorTarget } = useApp();
+  const { setEditorTarget, reportSource } = useApp();
+  const c = activeReport(reportSource).claimById(props.id);
   if (!c) return null;
   const agent = AGENT_BY_CODE[c.agent];
 
@@ -72,9 +73,10 @@ function IssueView(props) {
 
 function AgentView(props) {
   const agent = AGENT_BY_CODE[props.id];
-  const { setEditorTarget } = useApp();
+  const { setEditorTarget, reportSource } = useApp();
   if (!agent) return null;
-  const claims = CLAIMS.filter(function (c) { return c.agent === props.id; });
+  const data = activeReport(reportSource);
+  const claims = data.CLAIMS.filter(function (c) { return c.agent === props.id; });
   const firstFixable = claims.find(function (c) { return c.fixAction; });
 
   function openAllInEditor() {
